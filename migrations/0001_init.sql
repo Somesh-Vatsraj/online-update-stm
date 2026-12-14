@@ -167,3 +167,8 @@ INSERT INTO website_settings (key, value) VALUES
   ('telegram_url', ''),
   ('whatsapp_url', ''),
   ('footer_text', 'Online Update STM – Government Jobs, Sarkari Result & Education Updates.');
+
+
+curl -X POST https://.workers.dev/api/admin/setup \
+  -H "Content-Type: application/json" \
+  -d '{"token":"7e4c9a2f-1b6d-4f8e-a3c5-9d2b7e1f6a9c","email":"abc@gmail.com","password":"123"}'
