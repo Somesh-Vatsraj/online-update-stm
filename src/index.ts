@@ -23,6 +23,46 @@ import { renderLayout } from './render/layout';
 type App = { Bindings: Env; Variables: AppVariables };
 const app = new Hono<App>();
 
+// ---- Global error handler ----
+// Without this, ANY unhandled exception returns Cloudflare's plain-text
+// "Internal Server Error" with no detail. With it, you get JSON containing
+// the real error name/message so you can diagnose in seconds.
+app.onError((err, c) => {
+  console.error('UNHANDLED_ERROR', {
+    name: err?.name,
+    message: err?.message,
+    stack: err?.stack,
+    path: c.req.path,
+    method: c.req.method
+  });
+  return c.json(
+    {
+      error: 'Internal Server Error',
+      name: err?.name || 'Error',
+      message: err?.message || String(err)
+    },
+    500
+  );
+});
+
+// ---- 404 handler ----
+app.notFound((c) => {
+  // For /api/* return JSON; for pages return a simple HTML 404
+  if (c.req.path.startsWith('/api/')) {
+    return c.json({ error: 'Not Found', path: c.req.path }, 404);
+  }
+  return c.html(
+    `<!doctype html><html><head><meta charset="utf-8"><title>404 – Online Update STM</title>
+     <link rel="stylesheet" href="/assets/css/site.css"></head><body>
+     <div class="container" style="padding:60px 16px;text-align:center">
+       <h1 style="color:#1e4fa0">404 – Page Not Found</h1>
+       <p>The page you are looking for does not exist.</p>
+       <p><a class="btn" href="/">Go to Home</a></p>
+     </div></body></html>`,
+    404
+  );
+});
+
 // ---- API ----
 app.route('/api/public', publicRouter);
 app.route('/api/admin', adminAuthRouter);
