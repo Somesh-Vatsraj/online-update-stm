@@ -7,9 +7,10 @@ function fromHex(hex: string): Uint8Array {
   return out;
 }
 
-// Free plan (10ms CPU): 5,000 iterations (~4-6 ms)
-// Paid plan (30ms+ CPU): 100,000 iterations
-// 310,000 will always 500 on Workers.
+// Cloudflare Workers Free plan = 10 ms CPU per request.
+// PBKDF2-SHA256 at 310,000 iterations takes ~200-400 ms CPU = isolate killed = plain 500.
+// 5,000 iterations takes ~3-5 ms = safe on free plan.
+// On Workers Paid (30 ms+ CPU), you can safely bump to 100,000.
 const ITERATIONS = 5_000;
 
 export async function hashPassword(password: string) {
