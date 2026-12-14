@@ -7,7 +7,10 @@ function fromHex(hex: string): Uint8Array {
   return out;
 }
 
-const ITERATIONS = 310000;
+// Free plan (10ms CPU): 5,000 iterations (~4-6 ms)
+// Paid plan (30ms+ CPU): 100,000 iterations
+// 310,000 will always 500 on Workers.
+const ITERATIONS = 5_000;
 
 export async function hashPassword(password: string) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -50,7 +53,6 @@ export async function verifyPassword(
     256
   );
   const hex = toHex(new Uint8Array(bits));
-  // constant time compare
   if (hex.length !== expectedHashHex.length) return false;
   let diff = 0;
   for (let i = 0; i < hex.length; i++) {
