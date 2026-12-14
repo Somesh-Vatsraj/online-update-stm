@@ -1,0 +1,16 @@
+name = "online-update-stm"
+main = "src/index.ts"
+compatibility_date = "2026-12-14"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "online-update-stm"
+database_id = "YOUR_D1_DATABASE_ID"
+
+[triggers]
+crons = ["*/5 * * * *"]
