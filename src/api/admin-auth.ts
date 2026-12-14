@@ -7,7 +7,7 @@ import { isEmail } from '../utils/validate';
 
 export const adminAuthRouter = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
-// ---- Temporary diagnostic (safe: never returns the token value) ----
+// ---- Diagnostic (never returns the token value) ----
 adminAuthRouter.get('/setup-status', async (c) => {
   const count = await c.env.DB.prepare(`SELECT COUNT(*) as c FROM admins`)
     .first<{ c: number }>();
@@ -31,7 +31,6 @@ adminAuthRouter.post('/setup', async (c) => {
     password?: string;
   };
 
-  // Trim every input — kills the `echo` trailing-newline trap and stray spaces
   const incomingToken = String(body.token ?? '').trim();
   const email = String(body.email ?? '').trim();
   const password = String(body.password ?? '');
@@ -43,19 +42,24 @@ adminAuthRouter.post('/setup', async (c) => {
   const rawEnvToken = c.env.ADMIN_SETUP_TOKEN;
   const envToken = String(rawEnvToken ?? '').trim();
 
-  // Secret not bound at all → give an actionable error instead of "invalid"
+  // Visible in `wrangler tail` — helps confirm binding at runtime
+  console.log('SETUP_DEBUG', {
+    envTokenType: typeof rawEnvToken,
+    envTokenLen: envToken.length,
+    incomingLen: incomingToken.length
+  });
+
   if (!envToken) {
     return c.json(
       {
         error: 'Server setup token is not configured',
-        hint: "Run: printf '%s' 'YOUR_TOKEN' | wrangler secret put ADMIN_SETUP_TOKEN",
+        hint: 'Add ADMIN_SETUP_TOKEN to [vars] in wrangler.toml and redeploy',
         setupTokenBound: false
       },
       500
     );
   }
 
-  // Check setup is closed BEFORE comparing tokens (safer once an admin exists)
   const count = await c.env.DB.prepare(`SELECT COUNT(*) as c FROM admins`)
     .first<{ c: number }>();
   if ((count?.c ?? 0) > 0) {
@@ -90,6 +94,7 @@ adminAuthRouter.post('/setup', async (c) => {
     .bind(email.toLowerCase(), hash, salt, iterations)
     .run();
 
+  console.log('SETUP_OK', { adminId: r.meta.last_row_id, email: email.toLowerCase() });
   return c.json({ ok: true, adminId: r.meta.last_row_id });
 });
 
@@ -103,7 +108,6 @@ adminAuthRouter.post('/login', async (c) => {
   const ip = c.req.header('CF-Connecting-IP') || 'unknown';
   const attemptKey = `${email}|${ip}`;
 
-  // rate limit: 5 attempts in 15 minutes
   const recent = await c.env.DB.prepare(
     `SELECT COUNT(*) as c FROM login_attempts
      WHERE attempt_key = ? AND created_at > datetime('now','-15 minutes')`
@@ -194,7 +198,6 @@ adminAuthRouter.post('/change-password', csrfGuard, async (c) => {
     .bind(hash, salt, iterations, s.id)
     .run();
 
-  // Invalidate every other session for this admin
   await c.env.DB.prepare(
     `DELETE FROM admin_sessions WHERE admin_id = ? AND id <> ?`
   )
