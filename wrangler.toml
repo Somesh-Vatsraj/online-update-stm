@@ -13,6 +13,7 @@ database_name = "online-update-stm"
 database_id = "2c2c320c-ad5d-4641-8656-e7b3fee72000"
 [vars]
 ADMIN_SETUP_TOKEN = "7e4c9a2f-1b6d-4f8e-a3c5-9d2b7e1f6a8c"
+ADMIN_SETUP_TOKEN = "7e4c9a2f-1b6d-4f8e-a3c5-9d2b7e1f6a8c"
 IMAGEKIT_PRIVATE_KEY = "123"
 IMAGEKIT_PUBLIC_KEY = "1234"
 IMAGEKIT_URL_ENDPOINT = ""
