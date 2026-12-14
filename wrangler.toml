@@ -10,7 +10,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "online-update-stm"
-database_id = "YOUR_D1_DATABASE_ID"
+database_id = "2c2c320c-ad5d-4641-8656-e7b3fee72000"
 
 [triggers]
 crons = ["*/5 * * * *"]
